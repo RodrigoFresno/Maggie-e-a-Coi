@@ -1,10 +1,10 @@
-/* Maggie e a Coi - service worker v4 (subir a versao a cada publicacao;
-   os chunks tem nome versionado: maggie-abertura.v1.js + maggie-audio-NN.v2.js) */
-const CACHE='maggie-e-a-coi-v4';
+/* Maggie e a Coi - service worker v5 (subir a versao a cada publicacao;
+   os chunks tem nome versionado: maggie-abertura.v2.js + maggie-audio-NN.v3.js) */
+const CACHE='maggie-e-a-coi-v5';
 const PRECACHE=[
  "./","index.html","manifest.webmanifest",
  "assets/icon-180.png","assets/icon-512.png","assets/apple-touch-icon.png",
- "assets/maggie-abertura.v1.js"
+ "assets/maggie-abertura.v2.js"
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE))
