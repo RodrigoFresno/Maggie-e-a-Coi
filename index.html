@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffd98e">
+<meta name="theme-color" content="#bde69c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maggie e a Coi">
@@ -19,7 +19,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
-body{font-family:"Baloo 2",system-ui,sans-serif;background:#ffd98e;color:#263238;overflow:hidden;
+body{font-family:"Baloo 2",system-ui,sans-serif;background:#bde69c;color:#263238;overflow:hidden;
   user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #app{height:100dvh;display:flex;flex-direction:column;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 /* ---------- top bar ---------- */
@@ -51,6 +51,8 @@ body:not(.started) #rig-fantoche{height:min(calc(100% - 286px),142vw,700px);
   bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 body:not(.started) #shadow{bottom:calc(124px + env(safe-area-inset-bottom,0px));width:min(54%,300px)}
 @media (prefers-reduced-motion:reduce){.rig{transition:none}}
+.room{opacity:0;transition:opacity .7s ease}
+.room.on{opacity:1}
 .scene-extra{opacity:0;transition:opacity .6s ease}
 .scene-extra.on{opacity:1}
 .rig img{position:absolute;height:auto;pointer-events:none;will-change:transform}
@@ -197,7 +199,7 @@ body.panel-open #nav{display:none}
 #opening{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;
   padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));
   justify-content:space-between;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,217,142,.10) 55%,rgba(93,58,20,.22))}
+  background:linear-gradient(180deg,rgba(255,255,255,.06) 55%,rgba(38,80,40,.20))}
 #opening h1{pointer-events:auto;cursor:pointer;color:#263238;background:rgba(255,255,255,.94);
   font-size:clamp(27px,7.6vw,46px);font-weight:800;line-height:1.05;margin:0;text-align:center;
   padding:11px 20px 9px;border-radius:30px;border:3px solid rgba(255,255,255,.9);
@@ -231,143 +233,177 @@ body.panel-open #nav{display:none}
   <div id="stage">
     <svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#ffd98e"/><stop offset="1" stop-color="#ffc978"/>
-        </linearGradient>
-        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#e8a96b"/><stop offset="1" stop-color="#c97e42"/>
-        </linearGradient>
-        <linearGradient id="winSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#7ed6ff"/><stop offset="1" stop-color="#d8f6ff"/>
-        </linearGradient>
-        <pattern id="dots" width="92" height="92" patternUnits="userSpaceOnUse">
-          <circle cx="18" cy="20" r="7" fill="#ffffff" opacity=".35"/>
-          <circle cx="64" cy="66" r="5" fill="#ff8fab" opacity=".4"/>
-          <path d="M66 14 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5-3.4 -6.5 3.4 1.3-7.2 -5.3-5.1 7.3-1z" fill="#ffffff" opacity=".45"/>
-        </pattern>
+        <pattern id="stripes-green" width="56" height="40" patternUnits="userSpaceOnUse"><rect width="28" height="40" fill="#d2f1ae"/><rect x="28" width="28" height="40" fill="#bde69c"/></pattern>
+        <pattern id="stripes-cream" width="56" height="40" patternUnits="userSpaceOnUse"><rect width="28" height="40" fill="#fff6d8"/><rect x="28" width="28" height="40" fill="#ffedb8"/></pattern>
+        <pattern id="stripes-blue" width="56" height="40" patternUnits="userSpaceOnUse"><rect width="28" height="40" fill="#d9ecff"/><rect x="28" width="28" height="40" fill="#bfdfff"/></pattern>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#54c8f5"/><stop offset="1" stop-color="#c9f2ff"/></linearGradient>
+        <linearGradient id="chairYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e27a"/><stop offset="1" stop-color="#ecc95e"/></linearGradient>
       </defs>
-      <!-- parede da sala de brincar -->
-      <rect width="800" height="690" fill="url(#wall)"/>
-      <rect width="800" height="690" fill="url(#dots)"/>
-      <rect y="640" width="800" height="52" fill="#2ec4b6"/>
-      <rect y="640" width="800" height="10" fill="#25a99b"/>
-      <!-- chão de madeira -->
-      <rect y="690" width="800" height="210" fill="url(#floor)"/>
-      <g stroke="#b06a34" stroke-width="4" opacity=".55">
-        <line x1="0" y1="742" x2="800" y2="742"/><line x1="0" y1="800" x2="800" y2="800"/><line x1="0" y1="856" x2="800" y2="856"/>
-        <line x1="150" y1="690" x2="110" y2="900"/><line x1="400" y1="690" x2="400" y2="900"/><line x1="650" y1="690" x2="690" y2="900"/>
-      </g>
-      <!-- tapete arco-íris -->
-      <g>
-        <ellipse cx="400" cy="828" rx="330" ry="72" fill="#ff6b81"/>
-        <ellipse cx="400" cy="828" rx="282" ry="60" fill="#ffb74d"/>
-        <ellipse cx="400" cy="828" rx="234" ry="49" fill="#ffee58"/>
-        <ellipse cx="400" cy="828" rx="186" ry="38" fill="#81c784"/>
-        <ellipse cx="400" cy="828" rx="140" ry="28" fill="#64b5f6"/>
-        <ellipse cx="400" cy="828" rx="96" ry="19" fill="#ba68c8"/>
-      </g>
-      <!-- bandeirinhas -->
-      <g>
-        <path d="M-10 26 Q200 96 400 40 Q600 -8 810 52" fill="none" stroke="#8d5a3b" stroke-width="5"/>
-        <g stroke="rgba(0,0,0,.12)" stroke-width="2">
-          <polygon points="28,40 76,52 50,104" fill="#ff6b81"/><polygon points="104,58 152,62 126,116" fill="#ffd93b"/>
-          <polygon points="182,64 230,60 205,116" fill="#4fc3f7"/><polygon points="260,58 308,48 283,104" fill="#81c784"/>
-          <polygon points="338,46 386,38 362,94" fill="#ba68c8"/><polygon points="416,34 464,28 440,84" fill="#ff8a65"/>
-          <polygon points="494,26 542,24 518,80" fill="#4db6ac"/><polygon points="572,24 620,28 596,84" fill="#f06292"/>
-          <polygon points="650,32 698,40 674,96" fill="#64b5f6"/><polygon points="726,44 774,54 748,108" fill="#aed581"/>
+      <!-- SALA: parede verde listrada, poltrona amarela atras da Maggie, planta no vaso azul, piso rosado, tapete xadrez (cartaz oficial) -->
+      <g class="room on" id="room-sala">
+        <rect width="800" height="668" fill="url(#stripes-green)"/>
+        <rect y="648" width="800" height="22" fill="#f4f8e8"/>
+        <rect y="668" width="800" height="232" fill="#d3a184"/>
+        <g stroke="#c47f78" stroke-width="5" opacity=".75"><line x1="60" y1="900" x2="215" y2="668"/><line x1="235" y1="900" x2="320" y2="668"/><line x1="400" y1="900" x2="400" y2="668"/><line x1="565" y1="900" x2="480" y2="668"/><line x1="740" y1="900" x2="585" y2="668"/></g>
+        <g stroke="#b9cf96" stroke-width="3">
+          <polygon points="185,900 615,900 565,742 235,742" fill="#e6f0cd"/>
+          <polygon points="185,900 292,900 300,742 235,742" fill="#d7e6b4"/>
+          <polygon points="400,900 508,900 500,742 400,742" fill="#d7e6b4"/>
+          <polygon points="218,820 582,820 565,742 235,742" fill="#d7e6b4" opacity=".65"/>
+        </g>
+        <g stroke="#c49a4e" stroke-width="5" stroke-linejoin="round">
+          <path d="M252 690 L252 470 Q252 368 400 368 Q548 368 548 470 L548 690 Z" fill="url(#chairYellow)"/>
+          <path d="M292 660 L292 486 Q292 408 400 408 Q508 408 508 486 L508 660" fill="none" stroke="#e0bd58" stroke-width="7"/>
+          <ellipse cx="252" cy="612" rx="58" ry="88" fill="#f0d76e"/>
+          <ellipse cx="548" cy="612" rx="58" ry="88" fill="#f0d76e"/>
+          <path d="M282 618 Q400 578 518 618 L518 700 Q400 728 282 700 Z" fill="#f6e27a"/>
+          <path d="M282 660 Q400 632 518 660" fill="none" stroke="#e0bd58" stroke-width="7"/>
+        </g>
+        <rect x="262" y="696" width="26" height="34" rx="6" fill="#a9713f"/>
+        <rect x="512" y="696" width="26" height="34" rx="6" fill="#a9713f"/>
+        <g>
+          <g fill="#4da34e">
+            <ellipse cx="640" cy="470" rx="20" ry="52" transform="rotate(-24 640 470)"/>
+            <ellipse cx="672" cy="452" rx="20" ry="58" transform="rotate(6 672 452)"/>
+            <ellipse cx="700" cy="478" rx="19" ry="48" transform="rotate(30 700 478)"/>
+            <ellipse cx="618" cy="502" rx="17" ry="42" transform="rotate(-48 618 502)"/>
+            <ellipse cx="716" cy="512" rx="17" ry="40" transform="rotate(52 716 512)"/>
+          </g>
+          <path d="M628 548 h92 l-12 96 h-68 Z" fill="#7fb2d9" stroke="#5d8fb8" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="620" y="532" width="108" height="24" rx="8" fill="#93c2e4" stroke="#5d8fb8" stroke-width="5"/>
         </g>
       </g>
-      <!-- janela com cortinas -->
-      <g>
-        <rect x="36" y="128" width="196" height="252" rx="26" fill="#ffffff"/>
-        <rect x="52" y="144" width="164" height="220" rx="18" fill="url(#winSky)"/>
-        <circle cx="96" cy="196" r="27" fill="#ffd93b"/>
-        <g stroke="#ffd93b" stroke-width="7" stroke-linecap="round">
-          <line x1="96" y1="152" x2="96" y2="162"/><line x1="58" y1="170" x2="66" y2="178"/><line x1="134" y1="170" x2="126" y2="178"/>
+      <!-- COZINHA: janela de veneziana verde, bancada, armarios, fogao, panelas penduradas -->
+      <g class="room" id="room-cozinha">
+        <rect width="800" height="668" fill="url(#stripes-cream)"/>
+        <rect y="668" width="800" height="232" fill="#e8c39a"/>
+        <g stroke="#cfa06f" stroke-width="5" opacity=".7"><line x1="0" y1="742" x2="800" y2="742"/><line x1="0" y1="822" x2="800" y2="822"/><line x1="150" y1="668" x2="90" y2="900"/><line x1="400" y1="668" x2="400" y2="900"/><line x1="650" y1="668" x2="710" y2="900"/></g>
+        <g>
+          <rect x="196" y="150" width="46" height="238" rx="8" fill="#43a047"/>
+          <rect x="406" y="150" width="46" height="238" rx="8" fill="#43a047"/>
+          <g stroke="#2e7d32" stroke-width="6"><line x1="204" y1="196" x2="234" y2="196"/><line x1="204" y1="242" x2="234" y2="242"/><line x1="204" y1="288" x2="234" y2="288"/><line x1="204" y1="334" x2="234" y2="334"/><line x1="414" y1="196" x2="444" y2="196"/><line x1="414" y1="242" x2="444" y2="242"/><line x1="414" y1="288" x2="444" y2="288"/><line x1="414" y1="334" x2="444" y2="334"/></g>
+          <rect x="242" y="150" width="164" height="238" rx="10" fill="#bdeaff" stroke="#ffffff" stroke-width="14"/>
+          <circle cx="286" cy="206" r="24" fill="#ffd93b"/>
+          <ellipse cx="356" cy="238" rx="38" ry="16" fill="#ffffff"/><ellipse cx="300" cy="322" rx="42" ry="17" fill="#ffffff"/>
+          <ellipse cx="272" cy="388" rx="70" ry="26" fill="#8ede6b"/><ellipse cx="386" cy="390" rx="62" ry="24" fill="#66bb6a"/>
+          <line x1="324" y1="150" x2="324" y2="388" stroke="#ffffff" stroke-width="10"/>
         </g>
-        <g fill="#ffffff"><ellipse cx="164" cy="212" rx="38" ry="17"/><ellipse cx="186" cy="198" rx="26" ry="15"/>
-        <ellipse cx="104" cy="292" rx="34" ry="15"/><ellipse cx="124" cy="280" rx="22" ry="13"/></g>
-        <ellipse cx="70" cy="368" rx="86" ry="34" fill="#8ede6b"/><ellipse cx="196" cy="372" rx="80" ry="32" fill="#66bb6a"/>
-        <line x1="134" y1="144" x2="134" y2="364" stroke="#ffffff" stroke-width="10"/>
-        <line x1="52" y1="254" x2="216" y2="254" stroke="#ffffff" stroke-width="10"/>
-        <path d="M36 128 h52 v252 q-30-16-52 0z" fill="#ff6b81"/>
-        <path d="M232 128 h-52 v252 q30-16 52 0z" fill="#ff6b81"/>
-        <g fill="#ffffff" opacity=".55"><circle cx="58" cy="180" r="6"/><circle cx="58" cy="240" r="6"/><circle cx="58" cy="300" r="6"/>
-        <circle cx="210" cy="180" r="6"/><circle cx="210" cy="240" r="6"/><circle cx="210" cy="300" r="6"/></g>
-        <rect x="26" y="378" width="216" height="16" rx="8" fill="#ffffff"/>
-        <g><rect x="104" y="344" width="40" height="34" rx="6" fill="#fb8c00"/>
-        <circle cx="112" cy="332" r="13" fill="#43a047"/><circle cx="136" cy="330" r="15" fill="#66bb6a"/>
-        <circle cx="124" cy="318" r="8" fill="#f06292"/></g>
-      </g>
-      <!-- pôster da Maggie -->
-      <g>
-        <rect x="566" y="118" width="204" height="248" rx="14" fill="#ffffff" transform="rotate(2 668 242)"/>
-        <rect x="580" y="132" width="176" height="196" rx="10" fill="#b3e5fc" transform="rotate(2 668 242)"/>
-        <image data-asset="maggie-voando.gif" x="596" y="140" width="144" height="150" transform="rotate(2 668 242)"/>
-        <text x="668" y="344" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-size="34" font-weight="800" fill="#37474f" transform="rotate(2 668 242)">Maggie!</text>
-        <circle cx="668" cy="116" r="11" fill="#e53935"/>
-      </g>
-      <!-- prateleira de brinquedos -->
-      <g>
-        <rect x="556" y="452" width="228" height="16" rx="8" fill="#8d5a3b"/>
-        <rect x="556" y="556" width="228" height="16" rx="8" fill="#8d5a3b"/>
-        <g font-family="'Baloo 2',sans-serif" font-weight="800" text-anchor="middle">
-          <rect x="574" y="392" width="26" height="60" rx="5" fill="#e53935"/>
-          <rect x="602" y="398" width="24" height="54" rx="5" fill="#1e88e5"/>
-          <rect x="628" y="388" width="26" height="64" rx="5" fill="#43a047"/>
-          <rect x="656" y="402" width="22" height="50" rx="5" fill="#fb8c00"/>
+        <g>
+          <rect x="492" y="238" width="180" height="14" rx="7" fill="#a9713f"/>
+          <circle cx="532" cy="208" r="30" fill="#ffffff" stroke="#90caf9" stroke-width="7"/>
+          <circle cx="596" cy="208" r="30" fill="#ffffff" stroke="#f48fb1" stroke-width="7"/>
+          <rect x="636" y="176" width="26" height="62" rx="6" fill="#e53935"/>
+          <line x1="500" y1="300" x2="672" y2="300" stroke="#8d5a3b" stroke-width="7" stroke-linecap="round"/>
+          <g stroke="#78909c" stroke-width="6" fill="#b0bec5"><line x1="532" y1="300" x2="532" y2="330"/><circle cx="532" cy="362" r="32"/><line x1="606" y1="300" x2="606" y2="326"/><rect x="572" y="326" width="68" height="58" rx="10"/></g>
+          <circle cx="532" cy="362" r="20" fill="#90a4ae"/>
         </g>
-        <text x="716" y="448" font-size="58">🧸</text>
-        <circle cx="612" cy="522" r="32" fill="#ff6b81"/>
-        <path d="M584 500 a32 32 0 0 1 56 0 l-28 22z" fill="#ffffff"/>
-        <path d="M580 522 h64 M612 490 v64" stroke="#ffffff" stroke-width="6"/>
-        <text x="668" y="550" font-size="54">🚗</text>
-        <text x="726" y="550" font-size="50">🦆</text>
+        <g>
+          <rect x="150" y="548" width="500" height="30" rx="10" fill="#b07a45"/>
+          <rect x="162" y="578" width="476" height="150" fill="#3aa79b"/>
+          <g fill="#2f8f84" stroke="#26756c" stroke-width="5"><rect x="182" y="596" width="128" height="112" rx="10"/><rect x="490" y="596" width="128" height="112" rx="10"/></g>
+          <circle cx="292" cy="652" r="9" fill="#ffd54f"/><circle cx="508" cy="652" r="9" fill="#ffd54f"/>
+          <rect x="330" y="578" width="140" height="150" fill="#eceff1" stroke="#b0bec5" stroke-width="5"/>
+          <rect x="348" y="620" width="104" height="76" rx="10" fill="#37474f"/>
+          <rect x="348" y="592" width="104" height="14" rx="7" fill="#90a4ae"/>
+          <rect x="368" y="500" width="84" height="50" rx="10" fill="#e53935"/>
+          <rect x="360" y="488" width="100" height="16" rx="8" fill="#b71c1c"/>
+          <circle cx="410" cy="482" r="10" fill="#37474f"/>
+          <path d="M520 550 q-6-44 30-44 q34 0 30 44 Z" fill="#42a5f5"/>
+          <path d="M578 522 q26-12 30 8" fill="none" stroke="#1e88e5" stroke-width="10" stroke-linecap="round"/>
+          <path d="M532 506 q18-22 36 0" fill="none" stroke="#37474f" stroke-width="8" stroke-linecap="round"/>
+          <path d="M196 522 h84 q-8 30-42 30 q-34 0-42-30Z" fill="#fb8c00"/>
+          <circle cx="222" cy="512" r="17" fill="#e53935"/><circle cx="252" cy="508" r="17" fill="#ffb300"/><circle cx="238" cy="492" r="16" fill="#fdd835"/>
+        </g>
+        <ellipse cx="400" cy="828" rx="238" ry="52" fill="#ef9a9a"/>
+        <ellipse cx="400" cy="828" rx="188" ry="39" fill="#ffcdd2"/>
       </g>
-      <!-- balões -->
-      <g class="scene-balloons">
-        <path d="M66 560 q14 40 2 84" fill="none" stroke="#78909c" stroke-width="3"/>
-        <ellipse cx="66" cy="508" rx="40" ry="52" fill="#ec407a"/>
-        <ellipse cx="52" cy="488" rx="13" ry="20" fill="#ffffff" opacity=".45"/>
-        <path d="M118 596 q10 34 0 66" fill="none" stroke="#78909c" stroke-width="3"/>
-        <ellipse cx="118" cy="550" rx="34" ry="44" fill="#42a5f5"/>
-        <ellipse cx="106" cy="534" rx="11" ry="17" fill="#ffffff" opacity=".45"/>
+      <!-- QUARTO: cama atras da Maggie, abajur, quadro de lua e estrelas -->
+      <g class="room" id="room-quarto">
+        <rect width="800" height="668" fill="url(#stripes-blue)"/>
+        <rect y="648" width="800" height="22" fill="#ffffff"/>
+        <rect y="668" width="800" height="232" fill="#cfa07e"/>
+        <g stroke="#b9855c" stroke-width="5" opacity=".7"><line x1="60" y1="900" x2="215" y2="668"/><line x1="400" y1="900" x2="400" y2="668"/><line x1="740" y1="900" x2="585" y2="668"/></g>
+        <g>
+          <rect x="500" y="140" width="168" height="168" rx="14" fill="#ffffff"/>
+          <rect x="514" y="154" width="140" height="140" rx="10" fill="#283593"/>
+          <path d="M606 196 a44 44 0 1 0 30 66 a54 54 0 0 1-30-66Z" fill="#ffee58"/>
+          <g fill="#fff59d"><path d="M548 196 l4 10 11 1 -8 8 2 11 -9-6 -9 6 2-11 -8-8 11-1z"/><path d="M630 252 l3 8 9 1 -7 6 2 9 -7-5 -7 5 2-9 -7-6 9-1z"/></g>
+        </g>
+        <g>
+          <rect x="196" y="512" width="92" height="18" rx="8" fill="#8d5a3b"/>
+          <rect x="208" y="530" width="68" height="140" fill="#a9713f"/>
+          <line x1="242" y1="512" x2="242" y2="420" stroke="#78909c" stroke-width="9"/>
+          <path d="M202 420 L222 348 h40 l20 72 Z" fill="#ffd54f" stroke="#f0b429" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="242" cy="408" r="34" fill="#fff59d" opacity=".55"/>
+        </g>
+        <g stroke-linejoin="round">
+          <path d="M268 668 L268 452 Q268 398 330 398 L470 398 Q532 398 532 452 L532 668 Z" fill="#8d5a3b"/>
+          <path d="M292 640 L292 462 Q292 424 336 424 L464 424 Q508 424 508 462 L508 640" fill="none" stroke="#75502f" stroke-width="7"/>
+          <rect x="238" y="556" width="324" height="128" rx="26" fill="#ffffff"/>
+          <rect x="238" y="606" width="324" height="78" rx="24" fill="#f06292"/>
+          <path d="M238 606 q54 26 108 0 q54 26 108 0 q54 26 108 0 L562 684 L238 684Z" fill="#ec407a"/>
+          <g fill="#ffffff" opacity=".85"><circle cx="300" cy="646" r="9"/><circle cx="400" cy="652" r="9"/><circle cx="500" cy="646" r="9"/></g>
+          <rect x="282" y="510" width="104" height="62" rx="24" fill="#ffffff" stroke="#cfd8dc" stroke-width="5"/>
+          <rect x="414" y="510" width="104" height="62" rx="24" fill="#ffffff" stroke="#cfd8dc" stroke-width="5"/>
+          <rect x="228" y="640" width="26" height="66" rx="10" fill="#8d5a3b"/>
+          <rect x="546" y="640" width="26" height="66" rx="10" fill="#8d5a3b"/>
+          <circle cx="241" cy="632" r="19" fill="#a9713f"/><circle cx="559" cy="632" r="19" fill="#a9713f"/>
+        </g>
+        <ellipse cx="400" cy="826" rx="246" ry="54" fill="#9575cd"/>
+        <ellipse cx="400" cy="826" rx="196" ry="41" fill="#b39ddb"/>
+        <ellipse cx="400" cy="826" rx="140" ry="28" fill="#d1c4e9"/>
       </g>
-      <!-- blocos de letras e números -->
-      <g font-family="'Baloo 2',sans-serif" font-weight="800" text-anchor="middle">
-        <g transform="rotate(-6 86 806)"><rect x="48" y="768" width="76" height="76" rx="14" fill="#e53935"/><rect x="58" y="778" width="56" height="56" rx="10" fill="#ffffff"/><text x="86" y="824" font-size="44" fill="#e53935">A</text></g>
-        <g transform="rotate(5 162 830)"><rect x="126" y="794" width="72" height="72" rx="14" fill="#1e88e5"/><rect x="135" y="803" width="54" height="54" rx="10" fill="#ffffff"/><text x="162" y="848" font-size="42" fill="#1e88e5">1</text></g>
-        <g transform="rotate(6 716 806)"><rect x="678" y="768" width="76" height="76" rx="14" fill="#43a047"/><rect x="688" y="778" width="56" height="56" rx="10" fill="#ffffff"/><text x="716" y="824" font-size="44" fill="#43a047">2</text></g>
-        <g transform="rotate(-5 642 834)"><rect x="606" y="798" width="72" height="72" rx="14" fill="#fb8c00"/><rect x="615" y="807" width="54" height="54" rx="10" fill="#ffffff"/><text x="642" y="852" font-size="42" fill="#fb8c00">B</text></g>
+      <!-- QUINTAL: casinha amarela de telhado vermelho, porta vermelha, janela de veneziana verde, grama, arvore, sol sorrindo -->
+      <g class="room" id="room-quintal">
+        <rect width="800" height="640" fill="url(#sky)"/>
+        <g>
+          <circle cx="608" cy="158" r="52" fill="#ffd93b"/>
+          <g stroke="#ffd93b" stroke-width="10" stroke-linecap="round"><line x1="608" y1="78" x2="608" y2="94"/><line x1="532" y1="108" x2="544" y2="120"/><line x1="684" y1="108" x2="672" y2="120"/><line x1="528" y1="170" x2="544" y2="170"/><line x1="688" y1="170" x2="672" y2="170"/></g>
+          <circle cx="590" cy="150" r="6" fill="#8d5a3b"/><circle cx="626" cy="150" r="6" fill="#8d5a3b"/>
+          <path d="M588 172 q20 16 40 0" fill="none" stroke="#8d5a3b" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <g fill="#ffffff"><ellipse cx="238" cy="150" rx="66" ry="28"/><ellipse cx="282" cy="132" rx="46" ry="26"/><ellipse cx="478" cy="104" rx="52" ry="22"/><ellipse cx="512" cy="90" rx="36" ry="20"/></g>
+        <ellipse cx="120" cy="648" rx="300" ry="90" fill="#7ed957"/>
+        <ellipse cx="700" cy="648" rx="300" ry="96" fill="#66cc4a"/>
+        <rect y="640" width="800" height="260" fill="#5fc94e"/>
+        <ellipse cx="400" cy="660" rx="430" ry="64" fill="#6fd65c"/>
+        <g stroke-linejoin="round">
+          <rect x="252" y="352" width="296" height="308" fill="#ffd93b"/>
+          <polygon points="216,368 400,216 584,368" fill="#e53935"/>
+          <polygon points="216,368 400,216 584,368 548,368 400,252 252,368" fill="#c62828"/>
+          <rect x="368" y="500" width="92" height="160" rx="12" fill="#e53935" stroke="#b71c1c" stroke-width="6"/>
+          <circle cx="442" cy="584" r="9" fill="#ffd54f"/>
+          <rect x="282" y="412" width="26" height="104" rx="6" fill="#43a047"/>
+          <rect x="392" y="412" width="26" height="104" rx="6" fill="#43a047"/>
+          <rect x="308" y="412" width="84" height="104" rx="8" fill="#bdeaff" stroke="#ffffff" stroke-width="10"/>
+          <line x1="350" y1="412" x2="350" y2="516" stroke="#ffffff" stroke-width="8"/>
+          <rect x="486" y="412" width="44" height="70" rx="8" fill="#bdeaff" stroke="#ffffff" stroke-width="9"/>
+        </g>
+        <g>
+          <path d="M656 660 q8-110-6-180 l34 0 q-10 74 4 180Z" fill="#8d5a3b"/>
+          <circle cx="668" cy="392" r="88" fill="#43a047"/>
+          <circle cx="606" cy="438" r="58" fill="#4caf50"/>
+          <circle cx="730" cy="438" r="58" fill="#388e3c"/>
+          <g fill="#e53935"><circle cx="632" cy="392" r="11"/><circle cx="694" cy="360" r="11"/><circle cx="716" cy="438" r="11"/><circle cx="650" cy="452" r="11"/></g>
+        </g>
+        <g fill="#ffffff"><rect x="40" y="600" width="18" height="76" rx="6"/><rect x="92" y="600" width="18" height="76" rx="6"/><rect x="144" y="600" width="18" height="76" rx="6"/><rect x="30" y="622" width="150" height="14" rx="7"/></g>
+        <g>
+          <g stroke="#2e7d32" stroke-width="5"><line x1="238" y1="806" x2="238" y2="766"/><line x1="566" y1="826" x2="566" y2="784"/><line x1="618" y1="776" x2="618" y2="740"/></g>
+          <g fill="#f06292"><circle cx="238" cy="752" r="15"/><circle cx="618" cy="726" r="14"/></g>
+          <circle cx="566" cy="770" r="15" fill="#ab47bc"/>
+          <circle cx="238" cy="752" r="6" fill="#ffee58"/><circle cx="566" cy="770" r="6" fill="#ffee58"/><circle cx="618" cy="726" r="6" fill="#ffee58"/>
+          <ellipse cx="400" cy="838" rx="230" ry="44" fill="#54bd45"/>
+        </g>
       </g>
-      <!-- extras por atividade -->
+      <!-- extras por atividade, por cima de qualquer sala -->
       <g id="extra-contar" class="scene-extra" font-family="'Baloo 2',sans-serif" font-weight="800" text-anchor="middle">
         <circle cx="300" cy="150" r="34" fill="#ff8a65"/><text x="300" y="166" font-size="42" fill="#ffffff">3</text>
         <circle cx="496" cy="132" r="30" fill="#4fc3f7"/><text x="496" y="147" font-size="38" fill="#ffffff">5</text>
         <circle cx="400" cy="196" r="27" fill="#81c784"/><text x="400" y="210" font-size="34" fill="#ffffff">7</text>
       </g>
-      <g id="extra-cores" class="scene-extra">
-        <g opacity=".9"><path d="M252 210 A150 150 0 0 1 552 210" fill="none" stroke="#ff6b81" stroke-width="17"/>
-        <path d="M270 210 A132 132 0 0 1 534 210" fill="none" stroke="#ffb74d" stroke-width="17"/>
-        <path d="M288 210 A114 114 0 0 1 516 210" fill="none" stroke="#ffee58" stroke-width="17"/>
-        <path d="M306 210 A96 96 0 0 1 498 210" fill="none" stroke="#81c784" stroke-width="17"/>
-        <path d="M324 210 A78 78 0 0 1 480 210" fill="none" stroke="#64b5f6" stroke-width="17"/></g>
-      </g>
-      <g id="extra-animais" class="scene-extra" font-size="44">
-        <text x="262" y="190">🐾</text><text x="500" y="168">🐾</text><text x="386" y="128">🐾</text>
-      </g>
-      <g id="extra-magia" class="scene-extra" fill="#fff59d">
-        <path d="M300 120 l6 15 16 2 -12 11 3 16 -13-8 -13 8 3-16 -12-11 16-2z"/>
-        <path d="M500 150 l5 12 13 2 -10 9 3 13 -11-7 -11 7 3-13 -10-9 13-2z"/>
-        <path d="M402 96 l4 10 11 1 -8 8 2 11 -9-6 -9 6 2-11 -8-8 11-1z"/>
-      </g>
-      <!-- estrelinhas de magia espalhadas -->
-      <g fill="#ffffff" opacity=".8">
-        <path d="M282 300 l4 10 11 1 -8 8 2 11 -9-6 -9 6 2-11 -8-8 11-1z"/>
-        <path d="M524 320 l4 10 11 1 -8 8 2 11 -9-6 -9 6 2-11 -8-8 11-1z"/>
-        <path d="M316 470 l3 8 9 1 -7 6 2 9 -7-5 -7 5 2-9 -7-6 9-1z"/>
-        <path d="M492 486 l3 8 9 1 -7 6 2 9 -7-5 -7 5 2-9 -7-6 9-1z"/>
-      </g>
+      <g id="extra-cores" class="scene-extra"><g opacity=".9"><path d="M252 210 A150 150 0 0 1 552 210" fill="none" stroke="#ff6b81" stroke-width="17"/><path d="M270 210 A132 132 0 0 1 534 210" fill="none" stroke="#ffb74d" stroke-width="17"/><path d="M288 210 A114 114 0 0 1 516 210" fill="none" stroke="#ffee58" stroke-width="17"/><path d="M306 210 A96 96 0 0 1 498 210" fill="none" stroke="#81c784" stroke-width="17"/><path d="M324 210 A78 78 0 0 1 480 210" fill="none" stroke="#64b5f6" stroke-width="17"/></g></g>
+      <g id="extra-animais" class="scene-extra" font-size="44"><text x="262" y="190">🐾</text><text x="500" y="168">🐾</text><text x="386" y="128">🐾</text></g>
+      <g id="extra-magia" class="scene-extra" fill="#fff59d"><path d="M300 120 l6 15 16 2 -12 11 3 16 -13-8 -13 8 3-16 -12-11 16-2z"/><path d="M500 150 l5 12 13 2 -10 9 3 13 -11-7 -11 7 3-13 -10-9 13-2z"/><path d="M402 96 l4 10 11 1 -8 8 2 11 -9-6 -9 6 2-11 -8-8 11-1z"/></g>
     </svg>
     <div id="shadow"></div>
 
@@ -848,8 +884,22 @@ $('btn-ouvir-maggie').addEventListener('click',()=>{
   setExpr('laugh',2200); burst(10,['💛','✨','🪶']);
 });
 
-/* fundo da sala muda um pouquinho por atividade */
+/* salas da casa do Steve and Maggie: sorteia ao abrir e a cada
+   atividade/voltar pra casa, nunca a mesma duas vezes seguidas */
+const ROOMS=['sala','cozinha','quarto','quintal'];
+let currentRoom='';
+function shuffleRoom(){
+  const opts=ROOMS.filter(r=>r!==currentRoom);
+  currentRoom=opts[Math.floor(Math.random()*opts.length)];
+  ROOMS.forEach(r=>{
+    const el=document.getElementById('room-'+r);
+    if(el)el.classList.toggle('on',r===currentRoom);
+  });
+}
+shuffleRoom();
+/* fundo muda um pouquinho por atividade */
 function setScene(name){
+  shuffleRoom();
   const map={formas:'cores',sequencia:'cores',diferente:'contar',memoria:'magia',tamanhos:'contar',onde:'animais',emocoes:'magia'};
   name=map[name]||name;
   ['contar','cores','animais','magia'].forEach(n=>{
