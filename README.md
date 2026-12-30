@@ -25,8 +25,8 @@ Os áudios (mono, 56 kbps) e os sprites viajam em arquivos de texto base64 (`ass
 - `assets/maggie-audio-09.v2.js` — 1,786,758 bytes
 - `assets/maggie-audio-10.v2.js` — 1,781,882 bytes
 - `assets/maggie-audio-11.v2.js` — 1,000,058 bytes
-- `index.html` — 136,675 bytes
+- `index.html` — 139,179 bytes
 - `manifest.webmanifest` — 615 bytes
 - `sw.js` — 1,377 bytes
 
-Total: 21,322,218 bytes em 20 arquivos (mais este README).
+Total: 21,324,722 bytes em 20 arquivos (mais este README).

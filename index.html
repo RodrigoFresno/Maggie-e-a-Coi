@@ -588,15 +588,35 @@ function pickNoRepeat(a){let c=pick(a);if(a.length>1&&c===lastClip)c=pick(a.filt
 /* ================= voice + mouth sync ================= */
 const voice=$('voice');
 let audioCtx=null,analyser=null,queue=[],speaking=false,speakToken=0;
+let analyserAlive=false,clipEnvSeen=false; /* fallback da boquinha se o analyser vier mudo */
 function ensureAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return}
   try{
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     const src=audioCtx.createMediaElementSource(voice);
-    analyser=audioCtx.createAnalyser(); analyser.fftSize=512;
-    src.connect(analyser); analyser.connect(audioCtx.destination);
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=512; analyser.smoothingTimeConstant=0.25;
+    /* VOLUME (iPhone 6, alto-falante fraco): os clipes tem pico mediano em
+       -9,6 dB e RMS em -24,8 dB, ou seja, sao baixinhos mas com folga.
+       Ganho forte + compressor que levanta as partes fracas + limiter que
+       segura o pico: medido em render offline, a fala sobe ~+12 dB de RMS
+       (greeting -24,2 -> -12,1 dB) com pico ~0,88, sem estourar. Vale pra
+       tudo, porque fala, Kaa, animais e efeitos passam pelo mesmo <audio>.
+       O analyser fica ANTES do ganho, lendo o nivel original dos clipes. */
+    const boost=audioCtx.createGain(); boost.gain.value=4.0;
+    const comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-16; comp.knee.value=18; comp.ratio.value=4;
+    comp.attack.value=0.005; comp.release.value=0.24;
+    const limiter=audioCtx.createDynamicsCompressor();
+    limiter.threshold.value=-3; limiter.knee.value=0; limiter.ratio.value=20;
+    limiter.attack.value=0.001; limiter.release.value=0.12;
+    const out=audioCtx.createGain(); out.gain.value=0.95;
+    src.connect(analyser); analyser.connect(boost); boost.connect(comp);
+    comp.connect(limiter); limiter.connect(out); out.connect(audioCtx.destination);
+    if(audioCtx.state==='suspended')audioCtx.resume();
   }catch(e){analyser=null}
 }
+/* qualquer toque destrava/retoma o audio dentro do gesto (iOS) */
+document.addEventListener('pointerdown',ensureAudio,{passive:true});
 function say(clips,text,done){
   if(!Array.isArray(clips))clips=[clips];
   const token=++speakToken; queue=clips.slice();
@@ -607,7 +627,7 @@ function say(clips,text,done){
     const clip=queue.shift();
     if(clip===null){speaking=true;mouthTarget=0;setTimeout(next,540);return}
     if(!clip){speaking=false;mouthTarget=0;if(done)done();return}
-    lastClip=clip; speaking=true;
+    lastClip=clip; speaking=true; clipEnvSeen=false;
     const play=url=>{
       if(token!==speakToken)return;
       voice.src=url;
@@ -659,17 +679,32 @@ function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min(0.05,Math.max(0.001,(now-lastNow)/1000)); lastNow=now;
   const t=now/1000;
-  /* --- mouth from the real voice envelope (fast attack, soft release) --- */
+  /* --- boquinha pelo envelope real da voz ---
+     Antes o bico descia so ~0,3-2,8px na tela do iPhone 6 falando (medido
+     em frames): invisivel. Agora o envelope e expandido (vogal abre bem,
+     pausa entre silabas fecha) e o ataque/fechamento e rapido o bastante
+     pra acompanhar as silabas sem virar boneco. */
+  const playing=speaking&&!voice.paused&&voice.currentTime>0;
   if(speaking&&analyser){
     analyser.getByteTimeDomainData(ampData);
-    let sum=0;for(let i=0;i<ampData.length;i++){const v=(ampData[i]-128)/128;sum+=v*v}
+    let sum=0,peak=0;
+    for(let i=0;i<ampData.length;i++){const v=(ampData[i]-128)/128;sum+=v*v;const a=Math.abs(v);if(a>peak)peak=a}
     const rms=Math.sqrt(sum/ampData.length);
-    mouthTarget=Math.min(1,Math.max(0,(rms-0.012)*5.6));
+    if(rms>0.02){clipEnvSeen=true;analyserAlive=true}
+    const env=Math.max(rms,peak*0.34);
+    mouthTarget=Math.min(1,Math.pow(Math.max(0,(env-0.014)/0.095),0.8));
+    if(playing&&!analyserAlive&&!clipEnvSeen&&voice.currentTime>0.7){
+      /* tocando mas o analyser nunca viu som neste aparelho: silabas
+         sinteticas pra boquinha nao ficar parada */
+      mouthTarget=0.14+0.8*Math.pow(Math.abs(Math.sin(t*9.8)),1.4)*(0.72+0.28*Math.sin(t*2.9));
+    }
+  }else if(playing){
+    mouthTarget=0.14+0.8*Math.pow(Math.abs(Math.sin(t*9.8)),1.4)*(0.72+0.28*Math.sin(t*2.9));
   }else if(speaking){
-    mouthTarget=0.3+0.5*Math.abs(Math.sin(t*10.5))+0.18*Math.sin(t*23);
+    mouthTarget=0; /* pausa entre clipes: boquinha fecha */
   }else mouthTarget=exprCur.mouth;
-  const rate=mouthTarget>mouth?0.55:0.16;
-  mouth+=(mouthTarget-mouth)*Math.min(1,rate*dt*60/3.2);
+  const tau=mouthTarget>mouth?0.028:0.085;
+  mouth+=(mouthTarget-mouth)*(1-Math.exp(-dt/tau));
   /* --- blink: lid sweeps down and back up, sometimes twice --- */
   if(blinkPhase==='wait'&&now>blinkAt){blinkPhase='close';blinkStart=now}
   if(blinkPhase==='close'){
@@ -691,7 +726,7 @@ function animate(now){
   const blend=Math.min(1,dt*7);
   for(const k in exprCur)exprCur[k]+=(eTarget[k]-exprCur[k])*blend;
   flapPhase+=dt*exprCur.flapFreq*(speaking?1.25:1);
-  const flap=Math.sin(flapPhase)*exprCur.flapAmp*AMP+(speaking?Math.sin(t*7.3)*4*AMP+mouth*9*AMP:0);
+  const flap=Math.sin(flapPhase)*exprCur.flapAmp*AMP+(speaking?Math.sin(t*7.3)*4*AMP+mouth*6*AMP:0);
   /* --- springs --- */
   SP.look.target=lookTarget; stepSpring(SP.look,dt);
   /* curious jackdaw: quick head tilts between phrases while she speaks */
@@ -700,7 +735,7 @@ function animate(now){
     impulse(SP.headTilt,(Math.random()<0.5?-1:1)*(16+Math.random()*20));
     if(Math.random()<0.45)impulse(SP.squash,-0.22);
   }
-  const talkNod=speaking?mouth*4.6*AMP:0;
+  const talkNod=speaking?mouth*3*AMP:0;
   const panelLook=panel.classList.contains('show')?5:(now<navLookUntil?7.5:0); /* eyes down at objects / glass bar */
   SP.headTilt.target=(Math.sin(t*0.85)*2.1+SP.look.x*5+exprCur.headTilt+(speaking?Math.sin(t*8.6)*1.7:0))*AMP;
   SP.headY.target=(Math.sin(t*1.65)*2.6+exprCur.headY+talkNod+panelLook)*AMP;
@@ -723,20 +758,22 @@ function animate(now){
   const shScale=1-Math.max(0,-SP.hop.x)*0.004+sq*0.6;
   shadowEl.style.transform='translateX(-50%) scaleX('+shScale+')';
   shadowEl.style.opacity=String(0.9-Math.min(0.35,Math.max(0,-SP.hop.x)*0.006));
-  const scale=stage.clientHeight/1051;
+  const scale=rig.clientHeight/RIGS[mode].H; /* canvas -> px de tela do rig atual */
   const body=layer('body');
   if(body)body.style.transform='scale('+(1+breathe*0.007)+','+(1+breathe*0.013)+')';
   headGroup().style.transform='rotate('+SP.headTilt.x+'deg) translateY('+SP.headY.x+'px)';
   const step=Math.sin(t*(exprCur.legAmp>3?13:1.65))*exprCur.legAmp*AMP;
   if(mode==='fantoche'){
     layer('crest').style.transform='rotate('+SP.crest.x+'deg)';
-    layer('beakLower').style.transform='translateY('+(mouth*15*scale)+'px) rotate('+(mouth*1.8)+'deg)';
-    layer('beakUpper').style.transform='translateY('+(-mouth*4*scale)+'px) rotate('+(-mouth*1.4)+'deg)';
+    /* abertura bem visivel: no iPhone 6 o bico de baixo desce ate ~9px
+       no Kaa e ~6px na vogal comum, fechando pra ~1-2px entre silabas */
+    layer('beakLower').style.transform='translateY('+(mouth*26*scale)+'px) rotate('+(mouth*3.2)+'deg)';
+    layer('beakUpper').style.transform='translateY('+(-mouth*8*scale)+'px) rotate('+(-mouth*2.6)+'deg)';
     layer('wingL').style.transform='rotate('+SP.wingL.x+'deg)';
     layer('wingR').style.transform='rotate('+SP.wingR.x+'deg)';
   }else{
-    layer('beakLower').style.transform='rotate('+(mouth*11.5-1.5)+'deg)';
-    layer('beakUpper').style.transform='rotate('+(-mouth*3.5)+'deg)';
+    layer('beakLower').style.transform='rotate('+(Math.max(0,mouth-0.04)*11)+'deg)';
+    layer('beakUpper').style.transform='rotate('+(-mouth*4.2)+'deg)';
     layer('wingWhite').style.transform='rotate('+SP.wingWhite.x+'deg)';
     layer('wingFront').style.transform='rotate('+SP.wingFront.x+'deg)';
     layer('tail').style.transform='rotate('+SP.tail.x+'deg)';
