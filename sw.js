@@ -1,6 +1,6 @@
-/* Maggie e a Coi - service worker v1 (subir a versao a cada publicacao;
-   os chunks tem nome versionado: maggie-*.v1.js) */
-const CACHE='maggie-e-a-coi-v1';
+/* Maggie e a Coi - service worker v2 (subir a versao a cada publicacao;
+   os chunks tem nome versionado: maggie-abertura.v1.js + maggie-audio-NN.v2.js) */
+const CACHE='maggie-e-a-coi-v2';
 const PRECACHE=[
  "./","index.html","manifest.webmanifest",
  "assets/icon-180.png","assets/icon-512.png","assets/apple-touch-icon.png",
